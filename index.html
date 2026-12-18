@@ -26,7 +26,7 @@
     --err: #c0392b;
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; overflow-x: clip; }
   body {
     margin: 0;
     font-family: Tajawal, system-ui, sans-serif;
@@ -225,7 +225,7 @@
         <div class="msg">اختر البلدية</div>
       </div>
       <!-- Hidden from people: only bots fill it. -->
-      <div style="position:absolute;left:-9999px" aria-hidden="true"><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+      <div style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);opacity:0;pointer-events:none" aria-hidden="true"><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
 
       <div class="qty-row">
         <label>عدد الباقات</label>
