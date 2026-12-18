@@ -102,6 +102,10 @@
   .field input:focus, .field select:focus { outline: none; border-color: var(--gold); background: #fff; }
   .field input[type=tel] { direction: ltr; text-align: right; }
   .field.bad input, .field.bad select { border-color: var(--err); }
+  .err { color: var(--err); text-align: center; margin: 0 0 12px; font-size: 15px; }
+  .err a { color: var(--err); font-weight: 700; }
+  .btn:disabled { opacity: .7; cursor: wait; }
+  .field select:disabled { opacity: .6; }
   .field .msg { display: none; color: var(--err); font-size: 14px; margin-top: 3px; }
   .field.bad .msg { display: block; }
 
@@ -183,7 +187,7 @@
 
     <div class="price-box">
       <div class="price">2900 <small>دج</small></div>
-      <p class="price-note">ثمن الباقة كاملة: 6 عطور</p>
+      <p class="price-note">ثمن الباقة كاملة (6 عطور) + التوصيل حسب ولايتك</p>
       <a class="btn" href="#order">اطلب الآن<small>الدفع عند الاستلام</small></a>
     </div>
   </section>
@@ -212,14 +216,16 @@
       </div>
       <div class="field">
         <label for="wilaya">الولاية</label>
-        <select id="wilaya" name="wilaya" required><option value="">اختر الولاية</option></select>
+        <select id="wilaya" name="wilaya" required><option value="">جاري التحميل...</option></select>
         <div class="msg">اختر الولاية</div>
       </div>
       <div class="field">
         <label for="commune">البلدية</label>
-        <input id="commune" name="commune" required>
-        <div class="msg">اكتب البلدية</div>
+        <select id="commune" name="commune" required disabled><option value="">اختر الولاية أولا</option></select>
+        <div class="msg">اختر البلدية</div>
       </div>
+      <!-- Hidden from people: only bots fill it. -->
+      <div style="position:absolute;left:-9999px" aria-hidden="true"><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
 
       <div class="qty-row">
         <label>عدد الباقات</label>
@@ -232,18 +238,18 @@
 
       <div class="summary">
         <div><span>الثمن</span><b id="sub">2900 دج</b></div>
-        <div class="ship"><span>التوصيل</span><span>حسب الولاية، نأكدوه معاك</span></div>
+        <div class="ship"><span>التوصيل للدار</span><span id="ship">اختر البلدية</span></div>
         <div class="total"><span>المجموع</span><span id="total">2900 دج</span></div>
       </div>
 
-      <button class="btn" type="submit">أكّد الطلب<small>الدفع عند الاستلام</small></button>
+      <p class="err" id="err" hidden></p>
+      <button class="btn" type="submit" id="send">أكّد الطلب<small>الدفع عند الاستلام</small></button>
     </form>
 
     <div class="done" id="done">
       <div class="tick">✓</div>
-      <h2>شكرا! طلبك راح</h2>
-      <p class="h2-sub">كمّل الإرسال في واتساب، ونعيطولك قريب باش نأكدو.</p>
-      <a class="btn" id="wa-again" href="#">ابعث الطلب في واتساب</a>
+      <h2>شكرا! طلبك وصلنا</h2>
+      <p class="h2-sub">رقم الطلب: <b id="ref" dir="ltr"></b><br>نعيطولك قريب باش نأكدو معاك.</p>
     </div>
 
     <p class="alt">ولا اتصل بنا مباشرة: <a href="tel:+213559942876" dir="ltr">0559 94 28 76</a></p>
@@ -259,31 +265,65 @@
 
 <script>
 (function () {
-  // Orders go to this WhatsApp number (international format, no +).
-  var WA_NUMBER = '213559942876';
-  var PRICE = 2900;
-  var WILAYAS = ['أدرار','الشلف','الأغواط','أم البواقي','باتنة','بجاية','بسكرة','بشار','البليدة','البويرة','تمنراست','تبسة','تلمسان','تيارت','تيزي وزو','الجزائر','الجلفة','جيجل','سطيف','سعيدة','سكيكدة','سيدي بلعباس','عنابة','قالمة','قسنطينة','المدية','مستغانم','المسيلة','معسكر','ورقلة','وهران','البيض','إليزي','برج بوعريريج','بومرداس','الطارف','تندوف','تيسمسيلت','الوادي','خنشلة','سوق أهراس','تيبازة','ميلة','عين الدفلى','النعامة','عين تموشنت','غرداية','غليزان','تيميمون','برج باجي مختار','أولاد جلال','بني عباس','عين صالح','عين قزام','تقرت','جانت','المغير','المنيعة'];
-
+  // Order server (Supabase Edge Function "order" in the anaket-el-muslim project).
+  var API = 'https://ehwtoknthnbmvwkxojra.supabase.co/functions/v1/order';
+  var PRICE = 2900, MAX_QTY = 5;
   var $ = function (id) { return document.getElementById(id); };
-  var sel = $('wilaya');
-  WILAYAS.forEach(function (w, i) {
-    var o = document.createElement('option');
-    var n = (i + 1 < 10 ? '0' : '') + (i + 1);
-    o.value = n + ' - ' + w;
-    o.textContent = n + ' - ' + w;
-    sel.appendChild(o);
-  });
+  var wSel = $('wilaya'), cSel = $('commune');
+  var qty = 1, delivery = null, communes = [], busy = false;
 
-  var qty = 1;
-  // No thousands space: in RTL text "5 800" would show as "800 5".
-  function fmt(n) { return n + ' دج'; }
+  function dzd(n) { return n + ' دج'; }   // no thousands space: RTL would show "5 800" as "800 5"
   function render() {
     $('qty').textContent = qty;
-    $('sub').textContent = fmt(PRICE * qty);
-    $('total').textContent = fmt(PRICE * qty);
+    $('sub').textContent = dzd(PRICE * qty);
+    var c = communes.filter(function (x) { return x.id === cSel.value; })[0];
+    delivery = c ? c.price : null;
+    $('ship').textContent = !c ? 'اختر البلدية' : delivery === null ? 'نأكدوه معاك في الهاتف' : dzd(delivery);
+    $('total').textContent = dzd(PRICE * qty + (delivery || 0));
   }
+  function fill(sel, first, items, label) {
+    sel.innerHTML = '';
+    var o = document.createElement('option'); o.value = ''; o.textContent = first; sel.appendChild(o);
+    items.forEach(function (x) {
+      var op = document.createElement('option'); op.value = x.id; op.textContent = label(x); sel.appendChild(op);
+    });
+  }
+  function getJson(url) {
+    return fetch(url).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok) throw Error('bad');
+      return d;
+    });
+  }
+  function showErr(text) { $('err').innerHTML = text; $('err').hidden = !text; }
+  var CALL = ' اتصل بنا: <a href="tel:+213559942876" dir="ltr">0559 94 28 76</a>';
+
+  function loadWilayas(tries) {
+    getJson(API).then(function (d) {
+      fill(wSel, 'اختر الولاية', d.wilayas, function (w) { return (w.code < 10 ? '0' : '') + w.code + ' - ' + w.name; });
+    }).catch(function () {
+      if (tries < 2) return setTimeout(function () { loadWilayas(tries + 1); }, 1500);
+      fill(wSel, 'ما قدرناش نحمّلو الولايات', [], null);
+      showErr('كاين مشكل في الاتصال. عاود حمّل الصفحة، ولا' + CALL);
+    });
+  }
+  wSel.addEventListener('change', function () {
+    communes = []; cSel.disabled = true; render();
+    if (!wSel.value) { fill(cSel, 'اختر الولاية أولا', [], null); return; }
+    fill(cSel, 'جاري التحميل...', [], null);
+    var asked = wSel.value;
+    getJson(API + '?wilaya=' + encodeURIComponent(asked)).then(function (d) {
+      if (wSel.value !== asked) return;
+      communes = d.communes;
+      fill(cSel, 'اختر البلدية', communes, function (c) { return c.name; });
+      cSel.disabled = false; render();
+    }).catch(function () {
+      fill(cSel, 'ما قدرناش نحمّلو البلديات', [], null);
+      showErr('كاين مشكل في الاتصال. اختر الولاية مرة أخرى، ولا' + CALL);
+    });
+  });
+  cSel.addEventListener('change', render);
   $('minus').onclick = function () { if (qty > 1) { qty--; render(); } };
-  $('plus').onclick = function () { if (qty < 10) { qty++; render(); } };
+  $('plus').onclick = function () { if (qty < MAX_QTY) { qty++; render(); } };
 
   function cleanPhone(v) {
     v = v.replace(/[\s.\-()]/g, '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); });
@@ -292,45 +332,50 @@
     else if (v.indexOf('213') === 0 && v.length === 12) v = '0' + v.slice(3);
     return v;
   }
+  function check(id, ok) { $(id).parentNode.classList.toggle('bad', !ok); return ok; }
 
-  function check(id, ok) {
-    $(id).parentNode.classList.toggle('bad', !ok);
-    return ok;
-  }
-
-  var waUrl = '';
   $('form').addEventListener('submit', function (e) {
     e.preventDefault();
+    if (busy) return;
+    showErr('');
     var name = $('name').value.trim();
     var phone = cleanPhone($('phone').value);
-    var wilaya = sel.value;
-    var commune = $('commune').value.trim();
     var ok = [
       check('name', name.length >= 2),
       check('phone', /^0[567]\d{8}$/.test(phone)),
-      check('wilaya', !!wilaya),
-      check('commune', commune.length >= 2)
+      check('wilaya', !!wSel.value),
+      check('commune', !!cSel.value)
     ];
     if (ok.indexOf(false) !== -1) {
       var first = document.querySelector('.field.bad input, .field.bad select');
       if (first) first.focus();
       return;
     }
-    var msg = [
-      'طلب جديد: باقة 6 عطور 30 مل',
-      'الإسم: ' + name,
-      'الهاتف: ' + phone,
-      'الولاية: ' + wilaya,
-      'البلدية: ' + commune,
-      'العدد: ' + qty,
-      'المجموع: ' + (PRICE * qty) + ' دج (بدون التوصيل)'
-    ].join('\n');
-    waUrl = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg);
-    $('wa-again').href = waUrl;
-    $('form').style.display = 'none';
-    $('done').classList.add('on');
-    $('order').scrollIntoView({ block: 'start' });
-    window.location.href = waUrl;
+    busy = true;
+    $('send').disabled = true;
+    $('send').firstChild.textContent = 'جاري الإرسال...';
+    var payload = { name: name, phone: phone, commune_id: cSel.value, qty: qty, website: $('website').value };
+    if (/[?&]test=1/.test(location.search)) payload.test = true;
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.ok) throw Error(d && d.error || 'failed');
+        $('ref').textContent = d.ref;
+        $('form').style.display = 'none';
+        $('done').classList.add('on');
+        $('order').scrollIntoView({ block: 'start' });
+      })
+      .catch(function (err) {
+        var msg = String(err && err.message) === 'too_many'
+          ? 'بعثت بزاف طلبات. استنى شوية ولا'
+          : 'الطلب ما راحش. معلوماتك راهي محفوظة: عاود اضغط "أكّد الطلب"، ولا';
+        showErr(msg + CALL);
+      })
+      .then(function () {
+        busy = false;
+        $('send').disabled = false;
+        $('send').firstChild.textContent = 'أكّد الطلب';
+      });
   });
 
   // Hide the bottom "Order" bar while the form is on screen.
@@ -340,6 +385,7 @@
     }).observe($('order'));
   }
   render();
+  loadWilayas(0);
 })();
 </script>
 </body>
