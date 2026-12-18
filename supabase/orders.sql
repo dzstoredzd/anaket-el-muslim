@@ -1,0 +1,26 @@
+-- Orders from the landing page. Written only by the "order" Edge Function
+-- (service key). Closed to the public: RLS on, no policies, no grants.
+create table if not exists public.orders (
+  id bigint generated always as identity primary key,
+  ref text not null unique,
+  created_at timestamptz not null default now(),
+  name text not null,
+  phone text not null,
+  wilaya text not null,
+  commune text not null,
+  wilaya_id uuid,
+  commune_id uuid,
+  qty int not null check (qty between 1 and 5),
+  product_dzd int not null,
+  delivery_dzd int,
+  total_dzd int not null,
+  test boolean not null default false,
+  zr_status text not null default 'pending',
+  zr_parcel_id uuid,
+  zr_tracking text,
+  zr_error text,
+  telegram_ok boolean
+);
+alter table public.orders enable row level security;
+revoke all on public.orders from anon, authenticated;
+create index if not exists orders_phone_time on public.orders (phone, created_at desc);
