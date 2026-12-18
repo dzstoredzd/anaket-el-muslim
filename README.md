@@ -1,7 +1,7 @@
 # أناقة المسلم — landing page
 
 Single landing page for the **pack of 6 perfumes, 30 ml each, 2900 DA** sold by
-أناقة المسلم (clothing store in Theniet El Had, Ain Defla —
+أناقة المسلم (clothing store in Theniet El Had, Tissemsilt —
 [facebook.com/muslim.anaka](https://www.facebook.com/muslim.anaka)).
 
 Live: https://yousoft.site/anaket-el-muslim/
