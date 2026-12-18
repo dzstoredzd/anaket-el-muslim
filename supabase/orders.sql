@@ -23,4 +23,6 @@ create table if not exists public.orders (
 );
 alter table public.orders enable row level security;
 revoke all on public.orders from anon, authenticated;
+-- New projects don't grant new tables to service_role by themselves.
+grant select, insert, update on public.orders to service_role;
 create index if not exists orders_phone_time on public.orders (phone, created_at desc);

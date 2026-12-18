@@ -12,14 +12,36 @@ so this project site shows under `yousoft.site/anaket-el-muslim/`.
 
 ## How orders work
 
-The buyer fills name, phone, wilaya, commune and the number of packs. The page
-checks the phone (10 digits, 05/06/07), then opens WhatsApp with the order
-already written, sent to the store number (`WA_NUMBER` in the script,
-`213559942876`). Delivery price is not on the page: it is confirmed by phone.
+The buyer picks wilaya and commune from ZR Express's own list (with ZR's home
+delivery price for that commune), the number of packs, name and phone. The
+total is 2900 x packs + delivery, cash on delivery.
+
+The form posts to the Supabase Edge Function `order`
+(`supabase/functions/order/index.ts`, project `anaket-el-muslim`,
+`ehwtoknthnbmvwkxojra`, account younestech38, Verify JWT off). For each order it:
+
+1. saves it in `public.orders` (`supabase/orders.sql`; closed to the public);
+2. creates a home-delivery parcel in ZR Express (same ZR account as Doukkany),
+   state "Commande reçue": confirm with the buyer by phone, then move it to
+   "prêt à expédier" in ZR;
+3. sends a Telegram message to the owner through @anaket_el_muslim_bot.
+
+The same phone again within 30 minutes makes no second parcel (one short
+Telegram note). Communes without ZR home delivery still reach Telegram, with a
+note to add the parcel by hand. Open the page with `?test=1` for a test order:
+saved and sent to Telegram marked TEST, never sent to ZR.
+
+Secrets (Supabase > Edge Functions > Secrets, copy in the local `.env`, which
+git ignores): `ZR_API_KEY`, `ZR_TENANT_ID`, `TELEGRAM_BOT_TOKEN`,
+`TELEGRAM_CHAT_ID`. **The ZR key expires on 4 December 2027** (shared with
+Doukkany): make a new one in ZR (API Rest > Token API) and update both projects.
+
+Deploy a change to the function: Supabase dashboard > Edge Functions > order >
+Code (the Supabase CLI on this PC is signed in to another account).
 
 ## Editing
 
-- Price: `PRICE` in the script, plus the texts that say 2900 (title, price box,
+- Price: `PRICE` in the page script and in the function, plus the texts that say 2900 (title, price box,
   bottom bar, `<title>`).
 - Product photo: the hero is a drawn SVG of 6 bottles. Put a real photo in
   `assets/pack.jpg` and replace the `<svg>` inside `.visual` with
