@@ -4,11 +4,12 @@ Single landing page for the **pack of 6 perfumes, 30 ml each, 2900 DA** sold by
 أناقة المسلم (clothing store in Theniet El Had, Tissemsilt —
 [facebook.com/muslim.anaka](https://www.facebook.com/muslim.anaka)).
 
-Live: https://yousoft.site/anaket-el-muslim/
+Live: https://yousoft.site/pack-parfumes-6-1/ (repo `dzstoredzd/pack-parfumes-6-1`)
 
 Plain HTML/CSS/JS in `index.html`, no build step. GitHub Pages serves the `main`
 branch; yousoft.site is the custom domain of the `dzstoredzd.github.io` user site,
-so this project site shows under `yousoft.site/anaket-el-muslim/`.
+so this project site shows under `yousoft.site/pack-parfumes-6-1/` (the repo name
+is the link: renaming the repo changes the link, and the old one stops working).
 
 ## How orders work
 
@@ -43,7 +44,12 @@ Code (the Supabase CLI on this PC is signed in to another account).
 
 - Price: `PRICE` in the page script and in the function, plus the texts that say 2900 (title, price box,
   bottom bar, `<title>`).
-- Product photo: the hero is a drawn SVG of 6 bottles. Put a real photo in
-  `assets/pack.jpg` and replace the `<svg>` inside `.visual` with
-  `<img src="assets/pack.jpg" alt="باقة 6 عطور 30 مل">`.
+- Photos and video come from the shop's own clips in `videos/` (kept out of git,
+  too big): `assets/pack.jpg` (hero, all 6 bottles), `assets/p1.jpg`…`p6.jpg`
+  (one bottle each, same order as the cards), `assets/ad.mp4` (the 9:16 ad from
+  `videos/output/`, made smaller for phones: 540x960, ~2 MB) and its poster
+  `assets/ad.jpg`.
+- The 6 scents, left to right in the video: blue Bleu de Chanel, orange
+  Stronger With You, yellow Invictus, red Le Male Elixir, black Dior Sauvage,
+  brown Azzaro Wanted. Their texts are the `.scent` cards in `index.html`.
 - Logo: `assets/logo.png` (taken from the Facebook page).
