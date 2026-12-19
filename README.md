@@ -46,10 +46,9 @@ Code (the Supabase CLI on this PC is signed in to another account).
 
 - Price: `PRICE` in the page script and in the function, plus the texts that say 2900 (title, price box,
   bottom bar, `<title>`).
-- Photos and video come from the shop's own clips in `videos/` (kept out of git,
-  too big): `pack-parfumes-6-1/assets/pack.jpg` (hero, all 6 bottles), `pack-parfumes-6-1/assets/p1.jpg`…`p6.jpg`
-  (one bottle each, same order as the cards; no video on the page).
-- The 6 scents, left to right in the shop's video: blue Bleu de Chanel, orange
-  Stronger With You, yellow Invictus, red Le Male Elixir, black Dior Sauvage,
-  brown Azzaro Wanted. Their texts are the `.scent` cards in `pack-parfumes-6-1/index.html`.
+- Photo: `pack-parfumes-6-1/assets/pack.jpg` (hero, all 6 bottles), taken from the
+  shop's own clips in `videos/` (kept out of git, too big). No video on the page.
+- The 6 scents are the `.scent` cards in `pack-parfumes-6-1/index.html`: Bleu de
+  Chanel, Stronger With You, Invictus, Le Male Elixir, Dior Sauvage, Azzaro
+  Wanted. The cards don't name bottle colours on purpose: the bottles may change.
 - Logo: `pack-parfumes-6-1/assets/logo.png` (taken from the Facebook page).
