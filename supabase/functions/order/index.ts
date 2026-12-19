@@ -61,6 +61,10 @@ type Cache = {
 let cache: Cache | null = null;
 let loading: Promise<Cache> | null = null;
 
+// The buyer pays ZR's delivery price rounded down to the hundred (580 -> 500, 1280 -> 1200);
+// the shop pays the difference. Used for the form, the total and the amount sent to ZR.
+const roundDown = (v: number) => Math.floor(Math.round(v) / 100) * 100;
+
 async function loadTerritories() {
   // deno-lint-ignore no-explicit-any
   const items: any[] = [];
@@ -83,7 +87,7 @@ async function loadTerritories() {
       // deno-lint-ignore no-explicit-any
       const p = (x.deliveryPrices ?? []).find((p: any) => p.deliveryType === type);
       const v = typeof p?.discountedPrice === 'number' ? p.discountedPrice : p?.price;
-      if (typeof v === 'number' && v >= 0) map.set(x.toTerritoryId, Math.round(v));
+      if (typeof v === 'number' && v >= 0) map.set(x.toTerritoryId, roundDown(v));
     }
   }
   const wilayas: Wilaya[] = [];
