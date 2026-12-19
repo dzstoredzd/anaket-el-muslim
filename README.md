@@ -19,7 +19,8 @@ The buyer picks a wilaya from ZR Express's own list, then **home** delivery (a
 commune, ZR's home price for it) or a **ZR office** (stop desk: one of ZR's
 pickup-point hubs in that wilaya, ZR's pickup-point price, usually lower), the
 number of packs, name and phone. The total is 2900 x packs + delivery, cash on
-delivery. 52 of the 54 wilayas ZR serves have an office.
+delivery. The delivery price is ZR's rounded down to the hundred (580 -> 500;
+`roundDown` in the function): the shop pays the difference. 52 of the 54 wilayas ZR serves have an office.
 
 The form posts to the Supabase Edge Function `order`
 (`supabase/functions/order/index.ts`, project `anaket-el-muslim`,
