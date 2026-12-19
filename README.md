@@ -6,7 +6,7 @@ Single landing page for the **pack of 6 perfumes, 30 ml each, 2900 DA** sold by
 
 Live: https://yousoft.site/anaket-el-muslim/pack-parfumes-6-1/
 
-Plain HTML/CSS/JS in `pack-parfumes-6-1/index.html` (its photos and video in
+Plain HTML/CSS/JS in `pack-parfumes-6-1/index.html` (its photos in
 `pack-parfumes-6-1/assets/`), no build step. The root `index.html` only sends
 visitors on to that page; a next product page goes in its own folder. GitHub Pages serves the `main`
 branch; yousoft.site is the custom domain of the `dzstoredzd.github.io` user site,
@@ -48,10 +48,8 @@ Code (the Supabase CLI on this PC is signed in to another account).
   bottom bar, `<title>`).
 - Photos and video come from the shop's own clips in `videos/` (kept out of git,
   too big): `pack-parfumes-6-1/assets/pack.jpg` (hero, all 6 bottles), `pack-parfumes-6-1/assets/p1.jpg`…`p6.jpg`
-  (one bottle each, same order as the cards), `pack-parfumes-6-1/assets/ad.mp4` (the 9:16 ad from
-  `videos/output/`, made smaller for phones: 540x960, ~2 MB) and its poster
-  `pack-parfumes-6-1/assets/ad.jpg`.
-- The 6 scents, left to right in the video: blue Bleu de Chanel, orange
+  (one bottle each, same order as the cards; no video on the page).
+- The 6 scents, left to right in the shop's video: blue Bleu de Chanel, orange
   Stronger With You, yellow Invictus, red Le Male Elixir, black Dior Sauvage,
   brown Azzaro Wanted. Their texts are the `.scent` cards in `pack-parfumes-6-1/index.html`.
 - Logo: `pack-parfumes-6-1/assets/logo.png` (taken from the Facebook page).
