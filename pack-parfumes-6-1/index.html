@@ -147,7 +147,8 @@ fbq('track', 'PageView');
   .opt input:checked + span { border-color: var(--gold); background: #fff; box-shadow: 0 0 0 2px var(--gold) inset; }
   .opt input:focus-visible + span { outline: 2px solid var(--gold-dark); }
   .opt input:disabled + span { opacity: .5; cursor: not-allowed; }
-  .field[hidden] { display: none; }
+  .field[hidden], .addr[hidden] { display: none; }
+  .addr { margin-top: 5px; font-size: 14px; color: var(--muted); }
 
   .qty-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 0 14px; }
   .qty { display: flex; align-items: center; border: 1.5px solid var(--line); border-radius: 10px; overflow: hidden; }
@@ -314,6 +315,7 @@ fbq('track', 'PageView');
       <div class="field" id="deskField" hidden>
         <label for="desk">المكتب اللي تجيب منو الطلبية</label>
         <select id="desk" name="desk" disabled><option value="">اختر الولاية أولا</option></select>
+        <div class="addr" id="deskAddr" hidden></div>
         <div class="msg">اختر المكتب</div>
       </div>
       <!-- Hidden from people: only bots fill it. -->
@@ -377,6 +379,8 @@ fbq('track', 'PageView');
     var office = how === 'office';
     var place = office ? find(desks, dSel.value) : find(communes, cSel.value);
     delivery = place ? place.price : null;
+    var addr = office && place ? '📍 ' + place.commune + (place.street ? '، ' + place.street : '') : '';
+    $('deskAddr').textContent = addr; $('deskAddr').hidden = !addr;
     $('shipL').textContent = office ? 'التوصيل للمكتب' : 'التوصيل للدار';
     $('ship').textContent = !place ? (office ? 'اختر المكتب' : 'اختر البلدية')
       : delivery === null ? 'نأكدوه معاك في الهاتف' : dzd(delivery);
@@ -437,7 +441,7 @@ fbq('track', 'PageView');
       desks = d.desks || [];
       fill(cSel, 'اختر البلدية', communes, function (c) { return c.name; });
       fill(dSel, desks.length ? 'اختر المكتب' : 'ما كاش مكتب ZR في هاذ الولاية', desks, function (x) {
-        return x.name + ' · ' + x.commune + (x.street ? '، ' + x.street : '') + ' (' + dzd(x.price) + ')';
+        return x.name + ' (' + dzd(x.price) + ')';
       });
       if (desks.length === 1) dSel.value = desks[0].id;
       cSel.disabled = false; dSel.disabled = !desks.length;
