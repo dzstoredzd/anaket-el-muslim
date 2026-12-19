@@ -15,16 +15,20 @@ is part of the link: renaming the repo breaks every link).
 
 ## How orders work
 
-The buyer picks wilaya and commune from ZR Express's own list (with ZR's home
-delivery price for that commune), the number of packs, name and phone. The
-total is 2900 x packs + delivery, cash on delivery.
+The buyer picks a wilaya from ZR Express's own list, then **home** delivery (a
+commune, ZR's home price for it) or a **ZR office** (stop desk: one of ZR's
+pickup-point hubs in that wilaya, ZR's pickup-point price, usually lower), the
+number of packs, name and phone. The total is 2900 x packs + delivery, cash on
+delivery. 52 of the 54 wilayas ZR serves have an office.
 
 The form posts to the Supabase Edge Function `order`
 (`supabase/functions/order/index.ts`, project `anaket-el-muslim`,
 `ehwtoknthnbmvwkxojra`, account younestech38, Verify JWT off). For each order it:
 
 1. saves it in `public.orders` (`supabase/orders.sql`; closed to the public);
-2. creates a home-delivery parcel in ZR Express (same ZR account as Doukkany),
+2. creates a parcel in ZR Express (same ZR account as Doukkany): `deliveryType`
+   `home`, or `pickup-point` with the office's `hubId` (columns `delivery_type`,
+   `desk_id`, `desk` in `orders`),
    state "Commande reçue": confirm with the buyer by phone, then move it to
    "prêt à expédier" in ZR;
 3. sends a Telegram message to the owner through @anaket_el_muslim_bot.
