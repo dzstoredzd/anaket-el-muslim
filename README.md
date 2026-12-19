@@ -4,12 +4,14 @@ Single landing page for the **pack of 6 perfumes, 30 ml each, 2900 DA** sold by
 أناقة المسلم (clothing store in Theniet El Had, Tissemsilt —
 [facebook.com/muslim.anaka](https://www.facebook.com/muslim.anaka)).
 
-Live: https://yousoft.site/pack-parfumes-6-1/ (repo `dzstoredzd/pack-parfumes-6-1`)
+Live: https://yousoft.site/anaket-el-muslim/pack-parfumes-6-1/
 
-Plain HTML/CSS/JS in `index.html`, no build step. GitHub Pages serves the `main`
+Plain HTML/CSS/JS in `pack-parfumes-6-1/index.html` (its photos and video in
+`pack-parfumes-6-1/assets/`), no build step. The root `index.html` only sends
+visitors on to that page; a next product page goes in its own folder. GitHub Pages serves the `main`
 branch; yousoft.site is the custom domain of the `dzstoredzd.github.io` user site,
-so this project site shows under `yousoft.site/pack-parfumes-6-1/` (the repo name
-is the link: renaming the repo changes the link, and the old one stops working).
+so this project site shows under `yousoft.site/anaket-el-muslim/` (the repo name
+is part of the link: renaming the repo breaks every link).
 
 ## How orders work
 
@@ -45,11 +47,11 @@ Code (the Supabase CLI on this PC is signed in to another account).
 - Price: `PRICE` in the page script and in the function, plus the texts that say 2900 (title, price box,
   bottom bar, `<title>`).
 - Photos and video come from the shop's own clips in `videos/` (kept out of git,
-  too big): `assets/pack.jpg` (hero, all 6 bottles), `assets/p1.jpg`…`p6.jpg`
-  (one bottle each, same order as the cards), `assets/ad.mp4` (the 9:16 ad from
+  too big): `pack-parfumes-6-1/assets/pack.jpg` (hero, all 6 bottles), `pack-parfumes-6-1/assets/p1.jpg`…`p6.jpg`
+  (one bottle each, same order as the cards), `pack-parfumes-6-1/assets/ad.mp4` (the 9:16 ad from
   `videos/output/`, made smaller for phones: 540x960, ~2 MB) and its poster
-  `assets/ad.jpg`.
+  `pack-parfumes-6-1/assets/ad.jpg`.
 - The 6 scents, left to right in the video: blue Bleu de Chanel, orange
   Stronger With You, yellow Invictus, red Le Male Elixir, black Dior Sauvage,
-  brown Azzaro Wanted. Their texts are the `.scent` cards in `index.html`.
-- Logo: `assets/logo.png` (taken from the Facebook page).
+  brown Azzaro Wanted. Their texts are the `.scent` cards in `pack-parfumes-6-1/index.html`.
+- Logo: `pack-parfumes-6-1/assets/logo.png` (taken from the Facebook page).
