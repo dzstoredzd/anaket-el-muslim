@@ -26,3 +26,9 @@ revoke all on public.orders from anon, authenticated;
 -- New projects don't grant new tables to service_role by themselves.
 grant select, insert, update on public.orders to service_role;
 create index if not exists orders_phone_time on public.orders (phone, created_at desc);
+
+-- 2026-12-19: delivery to a ZR office (stop desk) as well as home.
+alter table public.orders
+  add column if not exists delivery_type text not null default 'home' check (delivery_type in ('home', 'office')),
+  add column if not exists desk_id uuid,
+  add column if not exists desk text;

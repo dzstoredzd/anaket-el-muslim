@@ -1,13 +1,14 @@
-// Orders from the landing page https://yousoft.site/anaket-el-muslim/
-// (pack of 6 perfumes, 30 ml each, 2900 DA + ZR home delivery price).
+// Orders from the landing page https://yousoft.site/anaket-el-muslim/pack-parfumes-6-1/
+// (pack of 6 men's perfumes, 30 ml each, 2900 DA + ZR delivery price).
 //
 // GET  ?                    -> {ok, wilayas:[{id, code, name, price}]}
-// GET  ?wilaya=<uuid>       -> {ok, communes:[{id, name, price}]}   price null = no home delivery
-// POST {name, phone, commune_id, qty, website?, test?}
+// GET  ?wilaya=<uuid>       -> {ok, communes:[{id, name, price}], desks:[{id, name, street, commune, price}]}
+//                              communes: home delivery (price null = none); desks: ZR offices (stop desk)
+// POST {name, phone, qty, delivery:'home', commune_id}  or  {..., delivery:'office', desk_id}  (+ website?, test?)
 //                           -> {ok:true, ref, total, delivery}  or {ok:false, error}
 //
-// Each order: saved in public.orders, sent to ZR Express as a home-delivery
-// parcel (state "Commande reçue": you confirm it by phone, then move it to
+// Each order: saved in public.orders, sent to ZR Express as a parcel for home or
+// office (pickup-point) delivery (state "Commande reçue": you confirm it by phone, then move it to
 // "ready to dispatch" in ZR), and a Telegram message to you.
 // The same phone again within 30 minutes: no second parcel, one short Telegram note.
 // test:true -> saved and sent to Telegram marked TEST, never sent to ZR.
@@ -18,7 +19,7 @@
 // (SUPABASE_SECRET_KEYS or SUPABASE_SERVICE_ROLE_KEY) are provided by Supabase.
 // Deploy with "Verify JWT" OFF: the page is public and sends no key.
 
-const PRODUCT = 'باقة 6 عطور 30 مل';
+const PRODUCT = 'باك 6 عطور رجالية 30 مل';
 const PRICE = 2900;
 const MAX_QTY = 5;
 const ZR = 'https://api.zrexpress.app/api/v1';
@@ -52,8 +53,13 @@ function zr(path: string, init: RequestInit = {}, ms = 15000) {
 
 type Wilaya = { id: string; code: number; name: string; price: number | null };
 type Commune = { id: string; w: string; name: string; price: number | null };
-let cache: { at: number; wilayas: Wilaya[]; byWilaya: Map<string, Commune[]>; communes: Map<string, Commune>; wById: Map<string, Wilaya> } | null = null;
-let loading: Promise<typeof cache> | null = null;
+type Desk = { id: string; w: string; district: string; name: string; street: string; commune: string; price: number };
+type Cache = {
+  at: number; wilayas: Wilaya[]; byWilaya: Map<string, Commune[]>; communes: Map<string, Commune>; wById: Map<string, Wilaya>;
+  desksByWilaya: Map<string, Desk[]>; desks: Map<string, Desk>;
+};
+let cache: Cache | null = null;
+let loading: Promise<Cache> | null = null;
 
 async function loadTerritories() {
   // deno-lint-ignore no-explicit-any
@@ -71,11 +77,14 @@ async function loadTerritories() {
   if (!r.ok) throw Error('rates ' + r.status);
   const d = await r.json();
   const home = new Map<string, number>();
+  const office = new Map<string, number>();
   for (const x of d.rates ?? []) {
-    // deno-lint-ignore no-explicit-any
-    const p = (x.deliveryPrices ?? []).find((p: any) => p.deliveryType === 'home');
-    const v = typeof p?.discountedPrice === 'number' ? p.discountedPrice : p?.price;
-    if (typeof v === 'number' && v >= 0) home.set(x.toTerritoryId, Math.round(v));
+    for (const [type, map] of [['home', home], ['pickup-point', office]] as const) {
+      // deno-lint-ignore no-explicit-any
+      const p = (x.deliveryPrices ?? []).find((p: any) => p.deliveryType === type);
+      const v = typeof p?.discountedPrice === 'number' ? p.discountedPrice : p?.price;
+      if (typeof v === 'number' && v >= 0) map.set(x.toTerritoryId, Math.round(v));
+    }
   }
   const wilayas: Wilaya[] = [];
   const wById = new Map<string, Wilaya>();
@@ -99,7 +108,35 @@ async function loadTerritories() {
   }
   for (const list of byWilaya.values()) list.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
   wilayas.sort((a, b) => a.code - b.code);
-  return { at: Date.now(), wilayas, byWilaya, communes, wById };
+
+  // ZR offices where the buyer can collect the parcel (stop desk). Price: the office's
+  // commune rate, else its wilaya rate.
+  const desksByWilaya = new Map<string, Desk[]>();
+  const desks = new Map<string, Desk>();
+  for (let page = 1; page <= 5; page++) {
+    const r = await zr('/hubs/search', { method: 'POST', body: JSON.stringify({ pageNumber: page, pageSize: 100 }) });
+    if (!r.ok) throw Error('hubs ' + r.status);
+    const h = await r.json();
+    for (const x of h.items ?? []) {
+      const a = x.address ?? {};
+      const wid = String(a.cityTerritoryId ?? '').toLowerCase();
+      const did = String(a.districtTerritoryId ?? '').toLowerCase();
+      if (!x.isPickupPoint || x.isVisible === false || !UUID.test(x.id) || !wById.has(wid) || !UUID.test(did)) continue;
+      const price = office.get(did) ?? office.get(wid);
+      if (typeof price !== 'number') continue;
+      const ar = String(x.name ?? '').match(/[\u0600-\u06ff].*$/)?.[0]?.trim();
+      const desk = {
+        id: x.id.toLowerCase(), w: wid, district: did, name: ar || String(x.name ?? 'مكتب ZR'),
+        street: String(a.street ?? '').slice(0, 120), commune: communes.get(did)?.name ?? String(a.district ?? ''), price,
+      };
+      desks.set(desk.id, desk);
+      if (!desksByWilaya.has(wid)) desksByWilaya.set(wid, []);
+      desksByWilaya.get(wid)!.push(desk);
+    }
+    if (!h.hasNext) break;
+  }
+  for (const list of desksByWilaya.values()) list.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+  return { at: Date.now(), wilayas, byWilaya, communes, wById, desksByWilaya, desks };
 }
 
 async function territories() {
@@ -199,7 +236,8 @@ Deno.serve(async (req) => {
       if (w) {
         if (!UUID.test(w) || !t.wById.has(w.toLowerCase())) return reply({ ok: false, error: 'invalid' }, 400);
         const communes = (t.byWilaya.get(w.toLowerCase()) ?? []).map(({ id, name, price }) => ({ id, name, price }));
-        return reply({ ok: true, communes }, 200, 'public, max-age=3600');
+        const desks = (t.desksByWilaya.get(w.toLowerCase()) ?? []).map(({ id, name, street, commune, price }) => ({ id, name, street, commune, price }));
+        return reply({ ok: true, communes, desks }, 200, 'public, max-age=3600');
       }
       return reply({ ok: true, wilayas: t.wilayas }, 200, 'public, max-age=3600');
     } catch (e) {
@@ -224,10 +262,12 @@ Deno.serve(async (req) => {
 
   const name = cleanText(body.name, 2, 80);
   const phone = cleanPhone(body.phone);
-  const communeId = typeof body.commune_id === 'string' && UUID.test(body.commune_id) ? body.commune_id.toLowerCase() : null;
+  const toOffice = body.delivery === 'office';
+  const placeId = toOffice ? body.desk_id : body.commune_id;
+  const pickedId = typeof placeId === 'string' && UUID.test(placeId) ? placeId.toLowerCase() : null;
   const qty = Number.isInteger(body.qty) && body.qty >= 1 && body.qty <= MAX_QTY ? body.qty : null;
   const test = body.test === true;
-  if (!name || !phone || !communeId || !qty) return reply({ ok: false, error: 'invalid' }, 400);
+  if (!name || !phone || !pickedId || !qty) return reply({ ok: false, error: 'invalid' }, 400);
 
   const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'unknown';
   if (tooMany(ip)) return reply({ ok: false, error: 'too_many' }, 429);
@@ -237,10 +277,13 @@ Deno.serve(async (req) => {
     console.error('territories failed', String(e));
     return reply({ ok: false, error: 'unavailable' }, 503);
   }
-  const c = t.communes.get(communeId);
-  if (!c) return reply({ ok: false, error: 'invalid' }, 400);
+  const desk = toOffice ? t.desks.get(pickedId) : undefined;
+  // For an office, the parcel's address is the office's commune.
+  const c = t.communes.get(desk ? desk.district : pickedId);
+  if (!c || (toOffice && !desk)) return reply({ ok: false, error: 'invalid' }, 400);
   const w = t.wById.get(c.w)!;
-  const delivery = c.price;
+  const delivery = desk ? desk.price : c.price;
+  const placeText = desk ? `${desk.name} (${desk.commune}${desk.street ? '، ' + desk.street : ''})` : c.name;
   const total = PRICE * qty + (delivery ?? 0);
   const wilayaText = `${String(w.code).padStart(2, '0')} - ${w.name}`;
   const intl = '+213' + phone.slice(1);
@@ -264,6 +307,7 @@ Deno.serve(async (req) => {
       method: 'POST',
       body: JSON.stringify({
         ref, name, phone, wilaya: wilayaText, commune: c.name, wilaya_id: w.id, commune_id: c.id,
+        delivery_type: desk ? 'office' : 'home', desk_id: desk?.id ?? null, desk: desk ? placeText : null,
         qty, product_dzd: PRICE * qty, delivery_dzd: delivery, total_dzd: total, test,
       }),
     });
@@ -271,7 +315,7 @@ Deno.serve(async (req) => {
     if (!r.ok) console.error('insert failed', r.status, await r.text());
   } catch (e) { console.error('insert failed', String(e)); }
 
-  // ZR Express parcel (home delivery).
+  // ZR Express parcel (home or office delivery).
   let zrStatus = 'skipped';
   let zrLine = '';
   let parcelId: string | null = null;
@@ -292,10 +336,11 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           customer: { customerId: crypto.randomUUID(), name, phone: { number1: intl } },
           deliveryAddress: { cityTerritoryId: w.id, districtTerritoryId: c.id },
+          ...(desk ? { hubId: desk.id } : {}),
           orderedProducts: [{ productName: PRODUCT, unitPrice: PRICE, quantity: qty, stockType: 'none' }],
           amount: total,
           description: `${PRODUCT} × ${qty}`,
-          deliveryType: 'home',
+          deliveryType: desk ? 'pickup-point' : 'home',
           externalId: ref,
         }),
       }, 20000);
@@ -333,9 +378,9 @@ Deno.serve(async (req) => {
     `الهاتف: ${phone}`,
     `واتساب: https://wa.me/${intl.slice(1)}`,
     `الولاية: ${wilayaText}`,
-    `البلدية: ${c.name}`,
+    desk ? `🏢 للمكتب: ${placeText}` : `🏠 للدار، البلدية: ${c.name}`,
     `${PRODUCT} × ${qty} = ${dzd(PRICE * qty)}`,
-    `التوصيل للدار: ${delivery === null ? 'غير متوفر' : dzd(delivery)}`,
+    `التوصيل ${desk ? 'للمكتب' : 'للدار'}: ${delivery === null ? 'غير متوفر' : dzd(delivery)}`,
     `المجموع: ${dzd(total)}، الدفع عند الاستلام`,
     zrLine,
     saved ? '' : '⚠️ الطلب ما تسجّلش في قاعدة البيانات.',

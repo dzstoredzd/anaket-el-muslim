@@ -72,11 +72,13 @@ fbq('track', 'PageView');
 
   h2.sec { text-align: center; font-size: 24px; margin: 30px 0 0; }
   p.sec-sub { text-align: center; color: var(--muted); margin: 2px 0 14px; }
-  .scents { display: grid; gap: 10px; }
-  .scent { background: #fff; border: 1px solid var(--line); border-inline-start: 4px solid var(--gold); border-radius: 12px; padding: 12px 14px; }
-  .scent h3 { margin: 0; font-size: 19px; line-height: 1.3; direction: ltr; text-align: right; }
-  .scent .tag { display: block; font-size: 14px; font-weight: 700; color: var(--gold-dark); margin: 2px 0 6px; }
-  .scent p { margin: 0; font-size: 15.5px; color: var(--ink-2); line-height: 1.55; }
+  .scents { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .scent { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 10px 12px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .scent svg { width: 24px; height: 40px; margin-bottom: 6px; }
+  .scent h3 { margin: 0; font-size: 16.5px; line-height: 1.25; direction: ltr; }
+  .scent .tag { font-size: 13px; font-weight: 700; color: var(--gold-dark); margin: 3px 0 2px; }
+  .scent p { margin: 0 0 8px; font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+  .scent .when { margin-top: auto; font-size: 13px; font-weight: 700; color: var(--ink-2); background: var(--cream); border-radius: 20px; padding: 3px 10px; }
 
   .price-box {
     margin: 18px 0 0; padding: 18px 16px; text-align: center;
@@ -108,12 +110,20 @@ fbq('track', 'PageView');
     display: grid; place-items: center; background: var(--ink); color: var(--gold); font-size: 18px; font-weight: 800;
   }
 
+  .faq { display: grid; gap: 8px; }
+  .faq details { background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+  .faq summary { cursor: pointer; list-style: none; padding: 13px 14px; font-weight: 700; font-size: 16.5px; display: flex; justify-content: space-between; gap: 10px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: '+'; flex: none; color: var(--gold-dark); font-size: 22px; line-height: 1; }
+  .faq details[open] summary::after { content: '−'; }
+  .faq details p { margin: 0; padding: 0 14px 13px; color: var(--ink-2); font-size: 15.5px; }
+
   /* Order form */
   #order { margin: 28px 0 0; padding: 20px 16px; background: #fff; border-radius: 18px; border: 2px solid var(--gold); scroll-margin-top: 12px; }
   #order h2 { margin: 0; text-align: center; font-size: 24px; }
   #order .h2-sub { margin: 2px 0 16px; text-align: center; color: var(--muted); }
   .field { margin-bottom: 12px; }
-  .field label { display: block; font-weight: 700; margin-bottom: 4px; font-size: 15px; }
+  .field label, .field .label { display: block; font-weight: 700; margin-bottom: 4px; font-size: 15px; }
   .field input, .field select {
     width: 100%; font: inherit; font-size: 17px; padding: 12px 14px;
     border: 1.5px solid var(--line); border-radius: 10px; background: var(--cream); color: var(--ink);
@@ -127,6 +137,17 @@ fbq('track', 'PageView');
   .field select:disabled { opacity: .6; }
   .field .msg { display: none; color: var(--err); font-size: 14px; margin-top: 3px; }
   .field.bad .msg { display: block; }
+
+  .how { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .opt { position: relative; display: block; cursor: pointer; }
+  .opt input { position: absolute; opacity: 0; pointer-events: none; }
+  .opt span { display: block; height: 100%; border: 1.5px solid var(--line); border-radius: 10px; background: var(--cream); padding: 10px 12px; }
+  .opt b { display: block; font-size: 16px; }
+  .opt small { display: block; color: var(--muted); font-size: 14px; }
+  .opt input:checked + span { border-color: var(--gold); background: #fff; box-shadow: 0 0 0 2px var(--gold) inset; }
+  .opt input:focus-visible + span { outline: 2px solid var(--gold-dark); }
+  .opt input:disabled + span { opacity: .5; cursor: not-allowed; }
+  .field[hidden] { display: none; }
 
   .qty-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 0 14px; }
   .qty { display: flex; align-items: center; border: 1.5px solid var(--line); border-radius: 10px; overflow: hidden; }
@@ -150,11 +171,14 @@ fbq('track', 'PageView');
   .bar {
     position: fixed; inset-inline: 0; bottom: 0; z-index: 5;
     padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-    background: rgba(250,246,236,.97); border-top: 1px solid var(--line);
-    transition: transform .2s;
+    background: var(--ink); color: #fff; box-shadow: 0 -6px 20px rgba(20,17,10,.25);
+    transition: transform .25s;
   }
-  .bar.away { transform: translateY(120%); }
-  .bar .btn { max-width: 488px; margin: 0 auto; font-size: 18px; padding: 12px; }
+  .bar.away { transform: translateY(130%); }
+  .bar-in { max-width: 488px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .bar-price b { display: block; font-size: 22px; font-weight: 800; line-height: 1.15; color: var(--gold); }
+  .bar-price small { font-size: 14px; color: #d9d2bf; }
+  .bar .btn { width: auto; flex: none; font-size: 18px; padding: 11px 30px; box-shadow: 0 4px 0 var(--gold-dark); }
 </style>
 </head>
 <body>
@@ -184,36 +208,56 @@ fbq('track', 'PageView');
 
   <h2 class="sec">الروائح الـ 6 اللي في الباك</h2>
   <p class="sec-sub">روائح مستوحاة من أشهر العطور الرجالية</p>
+  <!-- One neutral bottle for every scent: bottle colours may change, so none is shown. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="bottle" viewBox="0 0 24 40">
+      <rect x="8" y="1" width="8" height="7" rx="1.5" fill="#e9b10c"/>
+      <rect x="4" y="9.5" width="16" height="29" rx="4" fill="none" stroke="#b88a00" stroke-width="2"/>
+      <rect x="8" y="20" width="8" height="9" rx="1" fill="#e9b10c" opacity=".4"/>
+    </symbol>
+  </svg>
   <div class="scents">
     <article class="scent">
+      <svg><use href="#bottle"/></svg>
       <h3>Bleu de Chanel</h3>
       <span class="tag">منعش · خشبي</span>
-      <p>حمضيات، بخور وخشب الأرز. ريحة أنيقة تمشي في كل وقت، للخدمة وللخرجات.</p>
+      <p>حمضيات، بخور وخشب الأرز</p>
+      <span class="when">العمل والاستعمال اليومي</span>
     </article>
     <article class="scent">
+      <svg><use href="#bottle"/></svg>
       <h3>Stronger With You</h3>
       <span class="tag">دافئ · حلو</span>
-      <p>هيل، فانيليا وكستناء. ريحة دافية تبان مليح في الشتاء وفي الليل.</p>
+      <p>هيل، فانيليا وكستناء</p>
+      <span class="when">الشتاء والليل</span>
     </article>
     <article class="scent">
+      <svg><use href="#bottle"/></svg>
       <h3>Invictus</h3>
       <span class="tag">منعش · رياضي</span>
-      <p>جريب فروت، نسمة بحر وعنبر. ريحة نقية للصيف وللرياضة.</p>
+      <p>جريب فروت، نسمة بحر وعنبر</p>
+      <span class="when">الرياضة والخرجات</span>
     </article>
     <article class="scent">
+      <svg><use href="#bottle"/></svg>
       <h3>Le Male Elixir</h3>
       <span class="tag">حلو · قوي</span>
-      <p>لافندر، عسل، تبغ وفانيليا. ريحة قوية وثابتة تدوم معاك طول النهار.</p>
+      <p>لافندر، عسل، تبغ وفانيليا</p>
+      <span class="when">المناسبات</span>
     </article>
     <article class="scent">
+      <svg><use href="#bottle"/></svg>
       <h3>Dior Sauvage</h3>
       <span class="tag">منعش · حار</span>
-      <p>برغموت، فلفل وأمبروكسان. الريحة الأكثر طلبا، تمشي في كل وقت.</p>
+      <p>برغموت، فلفل وأمبروكسان</p>
+      <span class="when">مختلف المناسبات</span>
     </article>
     <article class="scent">
+      <svg><use href="#bottle"/></svg>
       <h3>Azzaro Wanted</h3>
       <span class="tag">حار · خشبي</span>
-      <p>ليمون، زنجبيل وهيل مع التونكا. ريحة رجولية دافية للخرجات.</p>
+      <p>ليمون، زنجبيل، هيل وتونكا</p>
+      <span class="when">الخرجات المسائية</span>
     </article>
   </div>
 
@@ -224,6 +268,16 @@ fbq('track', 'PageView');
     <li><span class="ic">↩</span>ما عجبتكش الطلبية؟ ترجّعها ماشي مشكل</li>
     <li><span class="ic">💵</span>تخلّص كي توصلك السلعة</li>
   </ul>
+
+  <h2 class="sec">الأسئلة الشائعة</h2>
+  <div class="faq">
+    <details><summary>هل العطور أصلية أم تركيب؟</summary><p>تركيب: روائح مركّبة على طريقة أشهر العطور الرجالية.</p></details>
+    <details><summary>هل يمكنني تغيير إحدى الروائح؟</summary><p>نعم. قولنا واش تحب تبدّل كي نعيطولك نأكدو الطلب.</p></details>
+    <details><summary>ما تركيز العطور؟</summary><p>30%.</p></details>
+    <details><summary>كم تستغرق مدة التوصيل؟</summary><p>من 2 حتى 3 أيام.</p></details>
+    <details><summary>ما شروط الإرجاع؟</summary><p>تقدر تشمّ الريحة كي تستلم الطلبية.</p></details>
+    <details><summary>هل أدفع عند الاستلام؟</summary><p>نعم، ما تخلّص حتى تستلم الطلبية.</p></details>
+  </div>
 
   <section id="order">
     <form id="form" novalidate>
@@ -246,9 +300,21 @@ fbq('track', 'PageView');
         <div class="msg">اختر الولاية</div>
       </div>
       <div class="field">
+        <span class="label">طريقة التوصيل</span>
+        <div class="how" role="radiogroup" aria-label="طريقة التوصيل">
+          <label class="opt"><input type="radio" name="how" value="home" checked><span><b>🏠 للدار</b><small id="homeP">حسب البلدية</small></span></label>
+          <label class="opt"><input type="radio" name="how" value="office" id="howOffice"><span><b>🏢 لمكتب ZR</b><small id="deskP">أرخص، تجيبها من المكتب</small></span></label>
+        </div>
+      </div>
+      <div class="field" id="communeField">
         <label for="commune">البلدية</label>
-        <select id="commune" name="commune" required disabled><option value="">اختر الولاية أولا</option></select>
+        <select id="commune" name="commune" disabled><option value="">اختر الولاية أولا</option></select>
         <div class="msg">اختر البلدية</div>
+      </div>
+      <div class="field" id="deskField" hidden>
+        <label for="desk">المكتب اللي تجيب منو الطلبية</label>
+        <select id="desk" name="desk" disabled><option value="">اختر الولاية أولا</option></select>
+        <div class="msg">اختر المكتب</div>
       </div>
       <!-- Hidden from people: only bots fill it. -->
       <div style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);opacity:0;pointer-events:none" aria-hidden="true"><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
@@ -264,7 +330,7 @@ fbq('track', 'PageView');
 
       <div class="summary">
         <div><span>الثمن</span><b id="sub">2900 دج</b></div>
-        <div class="ship"><span>التوصيل للدار</span><span id="ship">اختر البلدية</span></div>
+        <div class="ship"><span id="shipL">التوصيل للدار</span><span id="ship">اختر البلدية</span></div>
         <div class="total"><span>المجموع</span><span id="total">2900 دج</span></div>
       </div>
 
@@ -287,7 +353,12 @@ fbq('track', 'PageView');
   </footer>
 </div>
 
-<div class="bar" id="bar"><a class="btn" href="#order">اطلب الآن · 2900 دج</a></div>
+<div class="bar away" id="bar">
+  <div class="bar-in">
+    <div class="bar-price"><b>2900 دج</b><small>الباك كامل (6 عطور)</small></div>
+    <a class="btn" href="#order">اطلب الآن</a>
+  </div>
+</div>
 
 <script>
 (function () {
@@ -295,18 +366,39 @@ fbq('track', 'PageView');
   var API = 'https://ehwtoknthnbmvwkxojra.supabase.co/functions/v1/order';
   var PRICE = 2900, MAX_QTY = 5;
   var $ = function (id) { return document.getElementById(id); };
-  var wSel = $('wilaya'), cSel = $('commune');
-  var qty = 1, delivery = null, communes = [], busy = false;
+  var wSel = $('wilaya'), cSel = $('commune'), dSel = $('desk');
+  var qty = 1, delivery = null, communes = [], desks = [], how = 'home', busy = false;
 
   function dzd(n) { return n + ' دج'; }   // no thousands space: RTL would show "5 800" as "800 5"
+  function find(list, id) { return list.filter(function (x) { return x.id === id; })[0]; }
   function render() {
     $('qty').textContent = qty;
     $('sub').textContent = dzd(PRICE * qty);
-    var c = communes.filter(function (x) { return x.id === cSel.value; })[0];
-    delivery = c ? c.price : null;
-    $('ship').textContent = !c ? 'اختر البلدية' : delivery === null ? 'نأكدوه معاك في الهاتف' : dzd(delivery);
+    var office = how === 'office';
+    var place = office ? find(desks, dSel.value) : find(communes, cSel.value);
+    delivery = place ? place.price : null;
+    $('shipL').textContent = office ? 'التوصيل للمكتب' : 'التوصيل للدار';
+    $('ship').textContent = !place ? (office ? 'اختر المكتب' : 'اختر البلدية')
+      : delivery === null ? 'نأكدوه معاك في الهاتف' : dzd(delivery);
     $('total').textContent = dzd(PRICE * qty + (delivery || 0));
   }
+  // "450 دج" when every place costs the same, else "من 450 دج".
+  function priceText(list) {
+    var p = list.map(function (x) { return x.price; }).filter(function (x) { return typeof x === 'number'; });
+    if (!p.length) return null;
+    var lo = Math.min.apply(null, p), hi = Math.max.apply(null, p);
+    return (lo === hi ? '' : 'من ') + dzd(lo);
+  }
+  function setHow(v) {
+    how = v;
+    document.querySelector('input[name=how][value=' + v + ']').checked = true;
+    $('communeField').hidden = v !== 'home';
+    $('deskField').hidden = v !== 'office';
+    render();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=how]'), function (r) {
+    r.addEventListener('change', function () { if (r.checked) setHow(r.value); });
+  });
   function fill(sel, first, items, label) {
     sel.innerHTML = '';
     var o = document.createElement('option'); o.value = ''; o.textContent = first; sel.appendChild(o);
@@ -333,21 +425,34 @@ fbq('track', 'PageView');
     });
   }
   wSel.addEventListener('change', function () {
-    communes = []; cSel.disabled = true; render();
-    if (!wSel.value) { fill(cSel, 'اختر الولاية أولا', [], null); return; }
-    fill(cSel, 'جاري التحميل...', [], null);
+    communes = []; desks = []; cSel.disabled = true; dSel.disabled = true; render();
+    $('homeP').textContent = 'حسب البلدية'; $('deskP').textContent = 'أرخص، تجيبها من المكتب';
+    $('howOffice').disabled = false;
+    if (!wSel.value) { fill(cSel, 'اختر الولاية أولا', [], null); fill(dSel, 'اختر الولاية أولا', [], null); return; }
+    fill(cSel, 'جاري التحميل...', [], null); fill(dSel, 'جاري التحميل...', [], null);
     var asked = wSel.value;
     getJson(API + '?wilaya=' + encodeURIComponent(asked)).then(function (d) {
       if (wSel.value !== asked) return;
-      communes = d.communes;
+      communes = d.communes || [];
+      desks = d.desks || [];
       fill(cSel, 'اختر البلدية', communes, function (c) { return c.name; });
-      cSel.disabled = false; render();
+      fill(dSel, desks.length ? 'اختر المكتب' : 'ما كاش مكتب ZR في هاذ الولاية', desks, function (x) {
+        return x.name + ' · ' + x.commune + (x.street ? '، ' + x.street : '') + ' (' + dzd(x.price) + ')';
+      });
+      if (desks.length === 1) dSel.value = desks[0].id;
+      cSel.disabled = false; dSel.disabled = !desks.length;
+      $('homeP').textContent = priceText(communes) || 'نأكدوه معاك في الهاتف';
+      $('deskP').textContent = priceText(desks) || 'ما كاش مكتب في ولايتك';
+      $('howOffice').disabled = !desks.length;
+      setHow(how === 'office' && !desks.length ? 'home' : how);
     }).catch(function () {
       fill(cSel, 'ما قدرناش نحمّلو البلديات', [], null);
+      fill(dSel, 'ما قدرناش نحمّلو المكاتب', [], null);
       showErr('كاين مشكل في الاتصال. اختر الولاية مرة أخرى، ولا' + CALL);
     });
   });
   cSel.addEventListener('change', render);
+  dSel.addEventListener('change', render);
   $('minus').onclick = function () { if (qty > 1) { qty--; render(); } };
   $('plus').onclick = function () { if (qty < MAX_QTY) { qty++; render(); } };
 
@@ -370,7 +475,7 @@ fbq('track', 'PageView');
       check('name', name.length >= 2),
       check('phone', /^0[567]\d{8}$/.test(phone)),
       check('wilaya', !!wSel.value),
-      check('commune', !!cSel.value)
+      how === 'office' ? check('desk', !!dSel.value) : check('commune', !!cSel.value)
     ];
     if (ok.indexOf(false) !== -1) {
       var first = document.querySelector('.field.bad input, .field.bad select');
@@ -380,7 +485,8 @@ fbq('track', 'PageView');
     busy = true;
     $('send').disabled = true;
     $('send').firstChild.textContent = 'جاري الإرسال...';
-    var payload = { name: name, phone: phone, commune_id: cSel.value, qty: qty, website: $('website').value };
+    var payload = { name: name, phone: phone, qty: qty, delivery: how, website: $('website').value };
+    if (how === 'office') payload.desk_id = dSel.value; else payload.commune_id = cSel.value;
     if (/[?&]test=1/.test(location.search)) payload.test = true;
     fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       .then(function (r) { return r.json(); })
@@ -408,12 +514,18 @@ fbq('track', 'PageView');
       });
   });
 
-  // Hide the bottom "Order" bar while the form is on screen.
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (es) {
-      $('bar').classList.toggle('away', es[0].isIntersecting);
-    }).observe($('order'));
+  // Bottom "Order" bar: shown once the first section (title, photo, price) is scrolled past,
+  // hidden again from the moment the order form comes on screen.
+  var hero = document.querySelector('.hero'), order = $('order'), bar = $('bar'), ticking = false;
+  function placeBar() {
+    ticking = false;
+    var away = hero.getBoundingClientRect().bottom > 0 || order.getBoundingClientRect().top < window.innerHeight - 40;
+    bar.classList.toggle('away', away);
   }
+  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(placeBar); } }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  placeBar();
   render();
   loadWilayas(0);
 })();
