@@ -10,6 +10,17 @@
 <meta property="og:image" content="https://yousoft.site/anaket-el-muslim/pack-parfumes-6-1/assets/pack.jpg">
 <meta name="theme-color" content="#14110a">
 <link rel="icon" href="assets/logo.png">
+<!-- Meta Pixel (dataset "purshase", ad account Younes Anaka Muslim) -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '620986844018275');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=620986844018275&ev=PageView&noscript=1"></noscript>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -376,6 +387,10 @@
       .then(function (d) {
         if (!d || !d.ok) throw Error(d && d.error || 'failed');
         $('ref').textContent = d.ref;
+        // Meta Pixel: count a real order as a Lead (test orders with ?test=1 are not counted)
+        if (window.fbq && !payload.test) {
+          fbq('track', 'Lead', { value: PRICE * qty, currency: 'DZD', content_name: 'Pack 6 parfums' }, { eventID: String(d.ref) });
+        }
         $('form').style.display = 'none';
         $('done').classList.add('on');
         $('order').scrollIntoView({ block: 'start' });
